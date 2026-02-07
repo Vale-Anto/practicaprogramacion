@@ -1,0 +1,124 @@
+﻿@page "/crear/pedido"
+@using Practica.Blazor.Services.ClienteService
+@using System.Linq
+@using Practica.Blazor.Services.PedidoService
+@using Practica.Blazor.Services.TipoProductoService
+@using Practica.Blazor.ViewModels.ClienteViewModels
+@using Practica.Blazor.ViewModels.PedidoViewModels
+@using Practica.Blazor.ViewModels.TipoProductoViewModels
+@using PracticaReglasDeNegocio.DTOs.PedidoDTOs
+@inject IPedidoService pedidoService
+@inject IClienteService clienteService
+@inject ITipoProductoService tipoService
+@inject NavigationManager NavManager //para redirigir a otra página *@
+
+<h3>Crear Pedido</h3>
+<div class="form-container">
+@* Formulario de creación de pedido *@
+<EditForm Model="@pedidoModelo" OnValidSubmit="HandleValidSubmit">
+    <DataAnnotationsValidator />  @* Habilita validaciones según las anotaciones del ViewModel*@
+    
+
+    @*selección de Cliente -- *@
+    <div class="mb-3">
+        <label class="form-label">Cliente</label>
+
+
+            <InputSelect class="form-input"
+                         @bind-Value="pedidoModelo.IdCliente"
+                         disabled="@pedidoModelo.DetallesPedido.Any()">
+                <option value="0">-- Seleccioná un cliente --</option>
+                @foreach (var cliente in clientes)
+                {
+                    <option value="@cliente.IdCliente">@cliente.NombreCliente</option>
+                }
+            </InputSelect>
+
+
+         <ValidationMessage For="@(() => pedidoModelo.IdCliente)" />
+    </div>
+
+     
+    <div class="mb-3">
+        <label class="form-label">Cantidad</label>
+        <InputNumber class="form-input" @bind-Value="detallePedido.Cantidad" />
+        
+        @*InputNumber vinculado al ViewModel *@
+            @if (errorMessage == "La cantidad debe estar entre 1 y 100")
+            {
+                <div class="text-danger">@errorMessage</div>
+            }
+    </div>
+    
+
+    @* seleccionar producto *@
+    <div class="mb-3">
+        <label class="form-label">Producto</label>
+        <InputSelect class="form-input" @bind-Value="detallePedido.IdTipoProducto">
+            <option value="0">-- Seleccioná un tipo --</option>
+            @foreach (var tipo in tipos)
+            {
+                <option value="@tipo.IdTipoProducto">@tipo.TipoProducto</option>
+            }
+        </InputSelect>
+
+            @if (mostrarErrorDetalle)
+            {
+                <div class="text-danger">Debe seleccionar un tipo de producto</div>
+            }
+    </div>
+    
+    <button type="button" class="btn btn-secondary mb-3" @onclick="AgregarDetalle">  Agregar detalle </button>
+       
+        <table class="table table-detalles">
+        <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Cantidad</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var detalle in pedidoModelo.DetallesPedido)
+            {
+                <tr>
+                    <td>@tipos.FirstOrDefault(t => t.IdTipoProducto == detalle.IdTipoProducto)?.TipoProducto</td>
+                    <td>@detalle.Cantidad</td>
+                    <td>
+                        <button type="button" class="btn btn-danger btn-sm" @onclick="() => EliminarDetalle(detalle)">Eliminar</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @* Botón para enviar formulario *@
+
+    <div class="d-flex justify-content-between mt-4">
+    <button type="submit" class="btn btn-guardar">Crear Pedido</button>
+ 
+    <button type="button" class="btn btn-cancelar" @onclick="Cancelar"> Cancelar</button>
+
+    </div>
+
+</EditForm>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,717 @@
+:root {
+    --black-cherry: #65000B;
+    --ink-black: #03071e;
+    --night-bordeaux: #370617;
+    --oxblood: #9d0208;
+    --red-ochre: #dc2f02;
+    --cayenne-red: #e85d04;
+    --orange: #faa307;
+    --amber-flame: #ffba08;
+    --hover-white: #fff3e6;
+}
+
+html, body {
+    height: 100%;
+    margin: 0;
+}
+
+
+h1:focus {
+    outline: none;
+}
+
+h1 {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: black; /* negro */
+    margin-bottom: 20px;
+    letter-spacing: 1px;
+    text-align: left;
+}
+
+.titulo-form {
+    font-size: 1.4rem;
+    color: #333;
+    font-weight: 700;
+    margin-bottom: 15px;
+    text-align: left;
+}
+
+h3 {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: black;
+    margin-bottom: 1.5rem;
+    letter-spacing: 1px;
+    text-align: center;
+
+}
+
+
+a, .btn-link {
+    color: #0071c1;
+}
+
+.btn-primary {
+    color: #fff;
+    background-color: #1b6ec2;
+    border-color: #1861ac;
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+.main-content {
+    min-height: 100vh;
+    background-color: #fef6e6; /* o el color que estés usando */
+    padding: 1.5rem;
+}
+
+
+
+.valid.modified:not([type=checkbox]) {
+    outline: 1px solid #26b050;
+}
+
+.invalid {
+    outline: 1px solid red;
+}
+
+/*.validation-message {
+    color: red;
+}*/
+
+
+#blazor-error-ui {
+    background: lightyellow;
+    bottom: 0;
+    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
+    display: none;
+    left: 0;
+    padding: 0.6rem 1.25rem 0.7rem 1.25rem;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+}
+
+    #blazor-error-ui .dismiss {
+        cursor: pointer;
+        position: absolute;
+        right: 0.75rem;
+        top: 0.5rem;
+    }
+
+.blazor-error-boundary {
+    background: url(data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTYiIGhlaWdodD0iNDkiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIG92ZXJmbG93PSJoaWRkZW4iPjxkZWZzPjxjbGlwUGF0aCBpZD0iY2xpcDAiPjxyZWN0IHg9IjIzNSIgeT0iNTEiIHdpZHRoPSI1NiIgaGVpZ2h0PSI0OSIvPjwvY2xpcFBhdGg+PC9kZWZzPjxnIGNsaXAtcGF0aD0idXJsKCNjbGlwMCkiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0yMzUgLTUxKSI+PHBhdGggZD0iTTI2My41MDYgNTFDMjY0LjcxNyA1MSAyNjUuODEzIDUxLjQ4MzcgMjY2LjYwNiA1Mi4yNjU4TDI2Ny4wNTIgNTIuNzk4NyAyNjcuNTM5IDUzLjYyODMgMjkwLjE4NSA5Mi4xODMxIDI5MC41NDUgOTIuNzk1IDI5MC42NTYgOTIuOTk2QzI5MC44NzcgOTMuNTEzIDI5MSA5NC4wODE1IDI5MSA5NC42NzgyIDI5MSA5Ny4wNjUxIDI4OS4wMzggOTkgMjg2LjYxNyA5OUwyNDAuMzgzIDk5QzIzNy45NjMgOTkgMjM2IDk3LjA2NTEgMjM2IDk0LjY3ODIgMjM2IDk0LjM3OTkgMjM2LjAzMSA5NC4wODg2IDIzNi4wODkgOTMuODA3MkwyMzYuMzM4IDkzLjAxNjIgMjM2Ljg1OCA5Mi4xMzE0IDI1OS40NzMgNTMuNjI5NCAyNTkuOTYxIDUyLjc5ODUgMjYwLjQwNyA1Mi4yNjU4QzI2MS4yIDUxLjQ4MzcgMjYyLjI5NiA1MSAyNjMuNTA2IDUxWk0yNjMuNTg2IDY2LjAxODNDMjYwLjczNyA2Ni4wMTgzIDI1OS4zMTMgNjcuMTI0NSAyNTkuMzEzIDY5LjMzNyAyNTkuMzEzIDY5LjYxMDIgMjU5LjMzMiA2OS44NjA4IDI1OS4zNzEgNzAuMDg4N0wyNjEuNzk1IDg0LjAxNjEgMjY1LjM4IDg0LjAxNjEgMjY3LjgyMSA2OS43NDc1QzI2Ny44NiA2OS43MzA5IDI2Ny44NzkgNjkuNTg3NyAyNjcuODc5IDY5LjMxNzkgMjY3Ljg3OSA2Ny4xMTgyIDI2Ni40NDggNjYuMDE4MyAyNjMuNTg2IDY2LjAxODNaTTI2My41NzYgODYuMDU0N0MyNjEuMDQ5IDg2LjA1NDcgMjU5Ljc4NiA4Ny4zMDA1IDI1OS43ODYgODkuNzkyMSAyNTkuNzg2IDkyLjI4MzcgMjYxLjA0OSA5My41Mjk1IDI2My41NzYgOTMuNTI5NSAyNjYuMTE2IDkzLjUyOTUgMjY3LjM4NyA5Mi4yODM3IDI2Ny4zODcgODkuNzkyMSAyNjcuMzg3IDg3LjMwMDUgMjY2LjExNiA4Ni4wNTQ3IDI2My41NzYgODYuMDU0N1oiIGZpbGw9IiNGRkU1MDAiIGZpbGwtcnVsZT0iZXZlbm9kZCIvPjwvZz48L3N2Zz4=) no-repeat 1rem/1.8rem, #b32121;
+    padding: 1rem 1rem 1rem 3.7rem;
+    color: white;
+}
+
+    .blazor-error-boundary::after {
+        content: "Un error ha ocurrido."
+    }
+
+.loading-progress {
+    position: relative;
+    display: block;
+    width: 8rem;
+    height: 8rem;
+    margin: 20vh auto 1rem auto;
+}
+
+    .loading-progress circle {
+        fill: none;
+        stroke: #e0e0e0;
+        stroke-width: 0.6rem;
+        transform-origin: 50% 50%;
+        transform: rotate(-90deg);
+    }
+
+        .loading-progress circle:last-child {
+            stroke: #1b6ec2;
+            stroke-dasharray: calc(3.141 * var(--blazor-load-percentage, 0%) * 0.8), 500%;
+            transition: stroke-dasharray 0.05s ease-in-out;
+        }
+
+.loading-progress-text {
+    position: absolute;
+    text-align: center;
+    font-weight: bold;
+    inset: calc(20vh + 3.25rem) 0 auto 0.2rem;
+}
+
+    .loading-progress-text:after {
+        content: var(--blazor-load-percentage-text, "Loading");
+    }
+
+code {
+    color: #c02d76;
+}
+
+
+/* Botones */
+
+.btn-buscar {
+    background-color: #4a90e2; /* azul */
+    color: white;
+}
+
+    .btn-buscar:hover {
+        background-color: #0069d9;
+    }
+
+.btn-mostrar-todos {
+    background-color: #4a90e2; /* azul */
+    color: white;
+}
+
+    .btn-mostrar-todos:hover {
+        background-color: #0069d9;
+    }
+
+.form-label {
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+
+
+.form-input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    margin-top: 4px;
+    margin-bottom: 6px;
+    font-size: 1rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+    .form-input:focus {
+        outline: none;
+        border-color: #4a90e2; /* azul */
+        box-shadow: 0 0 5px rgba(74,144,226,0.5);
+    }
+.validation-message {
+    color: red !important;
+    font-size: 0.9rem;
+    display: block !important;
+    margin-top: 4px;
+    z-index: 2; /* siempre por encima del input */
+}
+
+/* Botón verde para Guardar */
+.btn-guardar {
+    background-color: #28a745 !important;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: none;
+}
+
+    .btn-guardar:hover {
+        background-color: #218838;
+    }
+
+.btn-ver {
+    background-color: #4a90e2; /* celeste que usas en tu programa */
+    color: white;
+    border: none;
+}
+
+    .btn-ver:hover {
+        background-color: #357ABD; /* celeste más oscuro al pasar el mouse */
+    }
+/* Botón azul para Crear */
+.btn-crear {
+    background-color: #28a745;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: none;
+}
+
+    .btn-crear:hover {
+        background-color: #218838;
+    }
+
+/* Botón naranja para editar */
+.btn-editar {
+    background-color: #007bff;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: none;
+}
+
+    .btn-editar:hover {
+        background-color: #0069d9;
+    }
+
+.form-container {
+    max-width: 500px;
+    margin: 2rem auto; /* centra la caja */
+    padding: 2rem;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    border: 1px solid #e0e0e0;
+    overflow: visible; /* <--- importante */
+    position: relative; /* deja los mensajes posicionarse relativo al contenedor */
+
+}
+
+
+.titulo-form {
+    font-size: 1.4rem;
+    color: #333;
+    font-weight: 700;
+    margin-bottom: 15px;
+    text-align: left;
+}
+/* Filas como tarjetas */
+.table tbody tr {
+    background-color: #fdfdfd; /* fondo blanco cremoso */
+    border-radius: 12px; /* bordes redondeados */
+    box-shadow: 0 3px 6px rgba(0,0,0,0.08); /* sombra suave */
+    transition: transform 0.2s, box-shadow 0.2s;
+    margin-bottom: 10px;
+    display: table-row;
+}
+    /* Efecto hover */
+    .table tbody tr:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+    }
+/* Centrar contenido de celdas */
+.table td, .table th {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-weight: 500;
+    color: #555;
+    vertical-align: middle;
+    text-align: center;
+    padding: 12px 8px;
+    border-right: 1px solid #e0e0e0;
+    text-transform: uppercase;
+}
+/* Cabecera más elegante, gris azulado */
+.table th {
+    background-color: #4a90e2; /* azul suave */
+    color: #fff;
+    font-weight: 600;
+    border: none;
+}
+
+Botones ya tienen tus estilos, solo un pequeño margen
+.table .btn {
+    margin: 0 2px;
+}
+
+.table td:last-child, .table th:last-child {
+    border-right: none;
+}
+
+
+/************* Pantalla de bienvenida (Index) *************/
+
+.index-root {
+    position: relative;
+    width: 100vw; /* usa el viewport real */
+    margin-right: calc(-1 * (100vw - 100%));
+}
+
+.welcome-content {
+    min-height: calc(100vh - 3.5rem);
+    width: 100%;
+    background-color: #fef6e6; /* orange 50 */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 2rem;
+    box-sizing: border-box;
+}
+
+
+    /* Tarjeta central */
+    .welcome-content .card {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 2.5rem;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+        border: 1px solid #fddb9b;
+        max-width: 900px;
+    }
+
+    /* Título */
+    .welcome-content h2 {
+        font-size: 2.3rem;
+        font-weight: 700;
+        color: #c88304; /* orange-600 */
+        margin-bottom: 1rem;
+    }
+
+    /* Texto */
+    .welcome-content p {
+        font-size: 1.1rem;
+        color: #000000;
+        max-width: 700px;
+        margin-top: 1rem;
+    }
+
+/************* FIX DEFINITIVO INDEX *************/
+
+/*.index-page {
+    width: 100%;
+    margin-left: -2rem;*/ /* compensa padding-left del article */
+/*margin-right: 2rem;*/ /* compensa padding-right del article */
+/*padding: 0;
+}*/
+
+
+/************* SIDEBAR *************/
+
+.sidebar {
+    width: 70px;
+    min-height: 100vh;
+    background-color: var(--orange);
+    transition: width 0.3s ease;
+    overflow-x: hidden;
+}
+
+    .sidebar:hover {
+        width: 250px;
+    }
+
+/* HEADER */
+
+.sidebar-header {
+    height: 3.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #FAA405;
+    position: relative;
+    border-bottom: 2px solid rgba(59, 0, 6, 0.35);
+}
+
+
+
+.sidebar-title {
+    position: absolute;
+    bottom: 8px;
+    font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #3b0006;
+    opacity: 0;
+    white-space: nowrap;
+    padding-bottom: 4px;
+    border-bottom: 2px solid #3b0006;
+    transition: opacity 0.25s ease;
+}
+
+
+
+.sidebar:hover .sidebar-title {
+    opacity: 1;
+}
+
+
+.sidebar-logo {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+
+.sidebar:hover .sidebar-logo {
+    opacity: 0;
+    transform: scale(0.9);
+}
+
+
+
+/* BOTONES */
+
+.sidebar .nav-link {
+    height: 56px;
+    margin: 10px;
+    background-color: var(--black-cherry);
+    color: #ffffff !important;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center; /* cerrado */
+    padding: 0;
+    gap: 0;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    text-decoration: none;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+    .sidebar .nav-link:hover {
+        transform: translateY(-3px) scale(1.02);
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Activo */
+    .sidebar .nav-link:active {
+        transform: translateY(-1px) scale(0.99);
+        box-shadow: 0 3px 6px rgba(0, 0, 0, 0.25);
+    }
+
+
+    /* ICONOS */
+
+    .sidebar .nav-link .menu-icon {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .sidebar .nav-link .menu-icon i {
+            font-size: 1.6rem;
+            line-height: 1;
+        }
+
+/* TEXTO */
+
+.menu-text {
+    white-space: nowrap;
+    overflow: hidden;
+    opacity: 0;
+    width: 0;
+    font-weight: 600; /*  texto más grueso */
+    font-size: 0.95rem; /*  un poco más grande */
+    letter-spacing: 0.03em; /*  mejora legibilidad */
+
+    transition: opacity 0.2s ease, width 0.2s ease;
+}
+
+
+/* SIDEBAR ABIERTO */
+
+.sidebar:hover .nav-link {
+    justify-content: flex-start;
+    padding: 0 16px;
+    gap: 12px;
+}
+
+    /* Icono vuelve a tamaño normal */
+    .sidebar:hover .nav-link .menu-icon {
+        width: 38px;
+        height: 38px;
+        flex-shrink: 0;
+    }
+
+/* Texto visible */
+.sidebar:hover .menu-text {
+    display: inline;
+    opacity: 1;
+    width: auto;
+}
+
+/* HOVER ICONO */
+
+.sidebar .nav-link:hover .menu-icon {
+    transform: scale(1.15);
+}
+
+/* LOGO INDEX */
+
+.index-logo {
+    width: 300px;
+    max-width: 80%;
+    margin-bottom: 1.5rem;
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.15));
+}
+/* NEUTRALIZAR NAV-ITEM DE BOOTSTRAP */
+.sidebar .nav-item {
+    display: flex;
+}
+
+    .sidebar .nav-item .nav-link {
+        width: 100%;
+    }
+
+/* BOTÓN SELECCIONADO (ACTIVO) */
+
+.sidebar .nav-link.active {
+    background-color: #8b1a1a; /* blancuzco / vino claro */
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,0.35), 0 4px 10px rgba(0,0,0,0.35);
+}
+
+.sidebar .nav-link.active,
+.sidebar .nav-link:focus {
+    outline: none;
+}
+
+/* HOVER: TEXTO E ÍCONO NEGROS */
+
+.sidebar .nav-link:not(.active):hover .menu-icon i,
+.sidebar .nav-link:not(.active):hover .menu-text {
+    color: #000000;
+}
+
+/*********** CONTENEDOR GENERAL DE PÁGINAS **************/
+
+.page-container {
+    max-width: 1100px; /* límite de ancho */
+    margin: 24px auto; /* centra horizontalmente */
+    padding: 16px 24px;
+}
+
+/*********** HEADER DE SECCIÓN **************/
+
+.section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.search-input {
+    max-width: 280px;
+}
+
+
+/* Buscador */
+.section-header .search-input {
+    flex: 1;
+    min-width: 240px;
+}
+/*********** BUSCADOR ***********/
+
+
+
+.search-input {
+    width: 300px; /*  acá se alarga */
+    max-width: 100%;
+}
+
+
+/* Grupo de botones */
+.section-header .action-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.page-title {
+    font-size: 1.6rem;
+    margin-bottom: 12px;
+}
+
+/* ============================= */
+/* TARJETAS (CARD) */
+/* ============================= */
+.card-box {
+    background-color: #ffffff;
+    border-radius: 12px;
+    padding: 16px 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    margin-bottom: 20px;
+}
+.card-header {
+    background-color: #4a90e2 !important;
+    color: white;
+}
+.filters-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.filters-left {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.filters-right {
+    display: flex;
+    gap: 10px;
+}
+
+/*********** INFO BOX – PANTALLA PRINCIPAL ***********/
+
+.info-box {
+    background-color: #ffffff; /* blanco puro */
+    border-left: 6px solid var(--orange);
+    padding: 16px 20px;
+    margin-top: 24px;
+    border-radius: 10px;
+    max-width: 620px;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+}
+
+    .info-box p {
+        margin: 0;
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: #3b0006; /* black cherry oscuro */
+    }
+.main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background-color: #fef6e6;
+}
+.table-modern {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    color: #333;
+}
+
+    /* Cabecera: una sola línea, sin bordes verticales */
+    .table-modern th {
+        background-color: #4a90e2; /* azul moderno */
+        color: white;
+        font-weight: 600;
+        text-transform: uppercase;
+        padding: 12px;
+        text-align: left;
+        border-bottom: 2px solid #e0e0e0; /* línea única debajo de la cabecera */
+        border-right: none; /* sin bordes entre columnas */
+    }
+
+    /* Filas */
+    .table-modern td {
+        background-color: #ffffff;
+        padding: 12px;
+        border-bottom: 1px solid #e0e0e0; /* línea entre filas */
+        border-right: none; /* sin borde vertical */
+    }
+
+    /* Hover suave */
+    .table-modern tbody tr:hover td {
+        background-color: #f3f6fc;
+        transition: background-color 0.2s;
+    }
+
+    /* Botones en filas */
+    .table-modern .btn {
+        margin: 0 2px;
+        padding: 6px 10px; /* mismo padding para todos */
+        font-size: 1rem; /* mismo tamaño de ícono/texto */
+        height: 36px; /* altura fija */
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+   
+
+    .table-modern td .btn i {
+            font-size: 1.2rem; /* íconos del mismo tamaño */
+    }

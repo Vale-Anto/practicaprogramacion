@@ -1,0 +1,245 @@
+﻿@page "/clientes"
+@using Practica.Blazor.Services
+@inject IClienteService ClienteService
+@inject NavigationManager NavManager
+@using Practica.Blazor.Services.ClienteService
+@using Practica.Blazor.ViewModels
+@using Practica.Blazor.ViewModels.ClienteViewModels
+
+<h1>Lista de Clientes</h1>
+<div class="row mb-3">
+
+    <div class="col-4">
+        <input class="form-control" placeholder="Ingrese nombre de cliente o dni"
+               @bind="BusquedaTexto" />
+    </div>
+    @* Lo que escribís en el input se guarda en la variable BusquedaTexto.
+     Y si la variable BusquedaTexto cambia, también cambia lo que se ve en el input. *@
+
+    <div class="col-2">
+        <button class="btn btn-buscar w-100" @onclick="BuscarCliente">
+            Buscar
+        </button>
+    </div>
+
+    <div class="col-2">
+        <button class="btn btn-mostrar-todos w-100" @onclick="MostrarTodos">
+            Mostrar Todos
+        </button>
+    </div>
+
+    <div class="col-2">
+        <button class="btn btn-crear w-100" @onclick="IrACrearCliente">
+            Nuevo Cliente
+        </button>
+    </div>
+
+
+
+</div>
+
+@if (errorMessage != null)
+{
+    <div class="alert alert-danger">
+        <strong> Error al cargar los clientes:</strong> @errorMessage
+    </div>
+}
+else if (isLoading)
+{
+    <div class="text-center">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Cargando...</span>
+        </div>
+        <p class="mt-2">Cargando Clientes...</p>
+    </div>
+}
+else if (clientes == null || clientes.Count == 0)
+{
+    <p>No se encontraron clientes registrados.</p>
+}
+else
+{
+
+    <table class="table-modern">
+        <thead>
+            @* cabecera *@
+            <tr>
+
+                <th>NOMBRE   </th>
+                <th>DNI</th>
+                <th>DIRECCIÓN</th>
+                <th>CORREO</th>
+                <th>TELÉFONO</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var cliente in clientes) //recorre la lista de clientes
+            {
+                <tr>
+
+                    <td>@cliente.NombreCliente.ToUpper()</td>
+                    <td>@cliente.Dni</td>
+                    <td>@cliente.Direccion.ToUpper()</td>
+                    <td>@cliente.Correo.ToUpper()</td>
+                    <td>@cliente.Telefono</td>
+                    <td>
+                    <td>
+                        <button class="btn btn-warning btn-sm me-2"
+                                @onclick="() => IrAEditar(cliente.IdCliente)" type="button">
+                            <i class="bi bi-pencil-square"></i>
+                        </button>
+
+
+                        <button class="btn btn-danger btn-sm"
+                                @onclick="() => ConfirmarEliminar(cliente.IdCliente)" type="button">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+
+
+                    </td>
+                </tr>
+            }
+        </tbody>
+
+
+
+    </table>
+
+
+
+    @if (MostrarConfirmacion)
+    {
+        <div class="modal d-block" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,0.5);">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Confirmar Eliminación</h5>
+                    </div>
+                    <div class="modal-body">
+                        <p>¿Estás seguro que deseas eliminar el cliente?</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" @onclick="CancelarEliminar">Cancelar</button>
+                        <button type="button" class="btn btn-danger" @onclick="EliminarCliente">Eliminar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+
+
+
+
+
+
+
+@code {
+
+
+
+    // Copia completa para restaurar al hacer "Mostrar Todos"
+    private List<ClienteRespuestaViewModel> clientesBackup = new();
+
+    // Texto de búsqueda
+    private string BusquedaTexto = "";
+    private List<ClienteRespuestaViewModel>? clientes; //lista para almacenar los clientes obtenidos
+
+    private bool isLoading = true; //indica si los datos se están cargando
+
+    private string? errorMessage; //mensaje de error en caso de fallo
+    private int ClienteIdAEliminar;
+    private bool MostrarConfirmacion = false;
+
+
+    protected override async Task OnInitializedAsync() //método que se ejecuta al inicializar el componente carga los clientes
+    {
+        try
+        {
+            clientes = await ClienteService.ObtenerTodosAsync(); // ejecuta el método del servicio, await porque es asíncrono ya que espera la resp de la api
+            clientesBackup = clientes.ToList();
+
+        }
+        catch (Exception ex) //manejo de errores
+        {
+            errorMessage = ex.Message; // Guarda el mensaje de la excepción para que el HTML lo muestre
+        }
+        finally
+        {
+            isLoading = false; //indica que la operacion de carga termino para q html muestre los clientes o el error
+        }
+    }
+    void IrACrearCliente()
+    {
+        NavManager.NavigateTo("/crear/cliente");
+    }
+
+    private void ConfirmarEliminar(int idCliente)
+    {
+        ClienteIdAEliminar = idCliente;
+        MostrarConfirmacion = true;
+    }
+
+    private async Task EliminarCliente()
+    {
+        MostrarConfirmacion = false;
+
+        try
+        {
+            await ClienteService.EliminarAsync(ClienteIdAEliminar);
+
+            // Recargar la lista
+            await OnInitializedAsync();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error al eliminar el cliente {ClienteIdAEliminar}: {ex.Message}";
+        }
+    }
+
+    private void CancelarEliminar()
+    {
+        MostrarConfirmacion = false;
+        ClienteIdAEliminar = 0;
+    }
+
+    private void BuscarCliente()
+    {
+        if (string.IsNullOrWhiteSpace(BusquedaTexto))
+            return;
+
+        var texto = BusquedaTexto.Trim();
+
+        //si son numeros buscar por DNI
+        if (texto.All(char.IsDigit))
+        {
+            clientes = clientesBackup //usar la copia de seguridad para filtrar
+                .Where(c => c.Dni != null && c.Dni.Contains(texto))
+                .ToList();
+        }
+        // Si tiene letras buscar por nombre
+        else
+        {
+            clientes = clientesBackup
+                .Where(c =>
+                    c.NombreCliente != null &&
+                    c.NombreCliente.Contains(texto, StringComparison.OrdinalIgnoreCase)
+                )
+                .ToList();
+        }
+    }
+
+    private void MostrarTodos()
+    {
+        clientes = clientesBackup;
+        BusquedaTexto = "";
+    }
+    void IrAEditar(int idCliente)
+    {
+        NavManager.NavigateTo($"/clientes/editar/{idCliente}");
+    }
+
+}

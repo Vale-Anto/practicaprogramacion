@@ -1,0 +1,222 @@
+﻿@page "/tipoproducto"
+@using Practica.Blazor.Services
+@inject ITipoProductoService TipoProductoService
+@inject NavigationManager NavManager
+@using Practica.Blazor.Services.TipoProductoService
+@using Practica.Blazor.ViewModels.TipoProductoViewModels
+
+<h1>Lista de Productos</h1>
+<div class="row mb-3">
+
+    <div class="col-6">
+        <input class="form-control" placeholder="Ingrese nombre de producto"
+               @bind="BusquedaTexto" />
+    </div>
+    @* Lo que escribís en el input se guarda en la variable BusquedaTexto.
+     Y si la variable BusquedaTexto cambia, también cambia lo que se ve en el input. *@
+
+    <div class="col-2">
+        <button class="btn btn-buscar w-100" @onclick="BuscarTipoProducto">
+            Buscar
+        </button>
+    </div>
+
+    <div class="col-2">
+        <button class="btn btn-mostrar-todos w-100" @onclick="MostrarTodos">
+            Mostrar Todos
+        </button>
+    </div>
+
+    <div class="col-2">
+        <button class="btn btn-crear w-100" @onclick="IrACrearTipoProducto">
+            Nuevo 
+        </button>
+    </div>
+
+
+
+</div>
+
+@if(errorMessage != null)
+{
+    <div class="alert alert-danger">
+       <strong> Error al cargar los productos:</strong> @errorMessage
+    </div>
+}
+else if(isLoading)
+{
+    <div class="text-center">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Cargando...</span>
+        </div>
+        <p class="mt-2">Cargando Productos...</p>
+    </div>
+}
+else if(tiposdeproductos==null || tiposdeproductos.Count == 0)
+{
+    <p>No se encontraron productos registrados.</p>
+}
+else
+{
+    
+    <table class="table-modern">
+        <thead> @* cabecera *@
+            <tr>
+                
+                <th>PRODUCTO   </th>
+                
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach(var tipodeproducto in tiposdeproductos) //recorre la lista de tipos
+            {
+                <tr>
+
+                    <td>@tipodeproducto.TipoProducto.ToUpper()</td>
+                    
+                    
+                    <td>
+                        <button class="btn btn-warning btn-sm me-2"
+                                @onclick="() => IrAEditar(tipodeproducto.IdTipoProducto)" type="button">
+                            <i class="bi bi-pencil-square"></i>
+                        </button>
+
+
+                        <button class="btn btn-danger btn-sm"
+                                @onclick="() => ConfirmarEliminar(tipodeproducto.IdTipoProducto)" type="button">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+
+
+                    
+                </tr>
+            }
+        </tbody>
+
+        
+
+    </table>
+   
+
+    
+    @if (MostrarConfirmacion)
+    {
+        <div class="modal d-block" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,0.5);">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Confirmar Eliminación</h5>
+                    </div>
+                    <div class="modal-body">
+                        <p>¿Estás seguro que deseas eliminar el producto @TipoProductoIdAEliminar?</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" @onclick="CancelarEliminar">Cancelar</button>
+                        <button type="button" class="btn btn-danger" @onclick="EliminarTipoProducto">Eliminar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+
+
+
+
+
+
+
+@code{
+
+   
+
+    // Copia completa para restaurar al hacer "Mostrar Todos"
+    private List<TipoProductoRespuestaViewModel> tiposBackup = new();
+
+    // Texto de búsqueda
+    private string BusquedaTexto = "";
+    private List<TipoProductoRespuestaViewModel>? tiposdeproductos; //lista para almacenar los tipos de productos obtenidos
+
+    private bool isLoading = true; //indica si los datos se están cargando
+
+    private string? errorMessage; //mensaje de error en caso de fallo
+    private int TipoProductoIdAEliminar;
+    private bool MostrarConfirmacion = false;
+
+
+    protected override async Task OnInitializedAsync() //método que se ejecuta al inicializar el componente carga los tipos de productos
+    {
+        try
+        {
+            tiposdeproductos = await TipoProductoService.ObtenerTodosAsync(); // ejecuta el método del servicio, await porque es asíncrono ya que espera la resp de la api
+            tiposBackup = tiposdeproductos.ToList();
+
+        }
+        catch (Exception ex) //manejo de errores
+        {
+            errorMessage = ex.Message; // Guarda el mensaje de la excepción para que el HTML lo muestre
+        }
+        finally
+        {
+            isLoading = false; //indica que la operacion de carga termino para q html muestre los tipos o el error
+        }
+    }
+    void IrACrearTipoProducto()
+    {
+        NavManager.NavigateTo("/crear/tipoproducto");
+    }
+
+    private void ConfirmarEliminar(int idTipoProducto)
+    {
+        TipoProductoIdAEliminar = idTipoProducto;
+        MostrarConfirmacion = true;
+    }
+
+    private async Task EliminarTipoProducto()
+    {
+        MostrarConfirmacion = false;
+
+        try
+        {
+            await TipoProductoService.EliminarAsync(TipoProductoIdAEliminar );
+
+            // Recargar la lista
+            await OnInitializedAsync();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error al eliminar el producto {TipoProductoIdAEliminar}: {ex.Message}";
+        }
+    }
+
+    private void CancelarEliminar()
+    {
+        MostrarConfirmacion = false;
+        TipoProductoIdAEliminar = 0;
+    }
+    private void BuscarTipoProducto()
+    {
+        if (string.IsNullOrWhiteSpace(BusquedaTexto))
+            return;
+
+        tiposdeproductos = tiposBackup
+            .Where(t =>
+                (t.TipoProducto?.Contains(BusquedaTexto, StringComparison.OrdinalIgnoreCase) ?? false) )
+
+            .ToList();
+    }
+
+    private void MostrarTodos()
+    {
+        tiposdeproductos = tiposBackup;
+        BusquedaTexto = "";
+    }
+    void IrAEditar(int idTipo)
+    {
+        NavManager.NavigateTo($"/tipoproducto/editar/{idTipo}");
+    }
+
+}

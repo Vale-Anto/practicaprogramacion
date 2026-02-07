@@ -1,0 +1,219 @@
+﻿@page "/pedido"
+@using Practica.Blazor.Services
+@inject IPedidoService PedidoService
+@inject NavigationManager NavManager
+@using Practica.Blazor.Services.PedidoService
+@using Practica.Blazor.ViewModels.PedidoViewModels
+
+<h1>Lista de Pedidos</h1>
+<div class="row mb-3">
+
+    <div class="col-6">
+        <input class="form-control" placeholder="Ingrese nombre de cliente o estado"
+               @bind="BusquedaTexto" />
+    </div>
+    @* Lo que escribís en el input se guarda en la variable BusquedaTexto.
+     Y si la variable BusquedaTexto cambia, también cambia lo que se ve en el input. *@
+
+    <div class="col-2">
+        <button class="btn btn-buscar w-100" @onclick="BuscarPedido">
+            Buscar
+        </button>
+    </div>
+
+    <div class="col-2">
+        <button class="btn btn-mostrar-todos w-100" @onclick="MostrarTodos">
+            Mostrar Todos
+        </button>
+    </div>
+
+    <div class="col-2">
+        <button class="btn btn-crear w-100" @onclick="IrACrearPedido">
+            Nuevo
+        </button>
+    </div>
+
+
+
+</div>
+
+@if (errorMessage != null)
+{
+    <div class="alert alert-danger">
+        <strong> Error al cargar pedidos:</strong> @errorMessage
+    </div>
+}
+else if (isLoading)
+{
+    <div class="text-center">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Cargando...</span>
+        </div>
+        <p class="mt-2">Cargando pedidos...</p>
+    </div>
+}
+else if (pedidos == null || pedidos.Count == 0)
+{
+    <p>No se encontraron pedidos registrados.</p>
+}
+else
+{
+
+    <table class="table-modern">
+        <thead>
+            @* cabecera *@
+            <tr>
+                <th>NOMBRE CLIENTE   </th>                                                         
+                <th>FECHA PEDIDO   </th>
+                <th>ESTADO</th>
+
+
+
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var pedido in pedidos) //recorre la lista de pedidos
+            {
+                <tr>
+                    <td>@pedido.NombreCliente.ToUpper()</td>
+                 
+                    <td>@pedido.FechaPedido.ToString("dd/MM/yyyy")</td>
+                    <td>@pedido.Estado.ToString().ToUpper()</td>
+                    
+  
+                    <td>
+                       
+                        <button class="btn btn-ver btn-sm"
+                                @onclick="() => IrAVerDetalle(pedido.IdPedido)" type="button">
+                            <i class="bi bi-eye"></i> 
+                        </button>
+
+
+                        <button class="btn btn-danger btn-sm"
+                                @onclick="() => ConfirmarEliminar(pedido.IdPedido)" type="button">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>  
+                </tr>
+            }
+        </tbody>
+
+    </table>
+
+    @if (MostrarConfirmacion)
+    {
+        <div class="modal d-block" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,0.5);">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Confirmar Eliminación</h5>
+                    </div>
+                    <div class="modal-body">
+                        <p>¿Está seguro que desea eliminar el pedido ?</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" @onclick="CancelarEliminar">Cancelar</button>
+                        <button type="button" class="btn btn-danger" @onclick="EliminarPedido">Eliminar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+
+@code {
+
+
+
+    // Copia completa para restaurar al hacer "Mostrar Todos"
+    private List<PedidoRespuestaViewModel> pedidosBackup = new();
+
+    // Texto de búsqueda
+    private string BusquedaTexto = "";
+    private List<PedidoRespuestaViewModel>? pedidos; //lista para almacenar los pedidos obtenidos
+
+    private bool isLoading = true; //indica si los datos se están cargando
+
+    private string? errorMessage; //mensaje de error en caso de fallo
+    private int PedidoIdAEliminar;
+    private bool MostrarConfirmacion = false;
+
+
+    protected override async Task OnInitializedAsync() //método que se ejecuta al inicializar el componente carga los pedidos
+    {
+        try
+        {
+            pedidos = await PedidoService.ObtenerTodosAsync(); // ejecuta el método del servicio, await porque es asíncrono ya que espera la resp de la api
+            pedidosBackup = pedidos.ToList();
+
+        }
+        catch (Exception ex) //manejo de errores
+        {
+            errorMessage = ex.Message; // Guarda el mensaje de la excepción para que el HTML lo muestre
+        }
+        finally
+        {
+            isLoading = false; //indica que la operacion de carga termino para q html muestre los pedidos o el error
+        }
+    }
+    void IrACrearPedido()
+    {
+        NavManager.NavigateTo("/crear/pedido");
+    }
+
+    private void ConfirmarEliminar(int idPedido)
+    {
+        PedidoIdAEliminar = idPedido;
+        MostrarConfirmacion = true;
+    }
+
+    private async Task EliminarPedido()
+    {
+        MostrarConfirmacion = false;
+
+        try
+        {
+            await PedidoService.EliminarAsync(PedidoIdAEliminar);
+
+            // Recargar la lista
+            await OnInitializedAsync();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error al eliminar el pedido {PedidoIdAEliminar}: {ex.Message}";
+        }
+    }
+
+    private void CancelarEliminar()
+    {
+        MostrarConfirmacion = false;
+        PedidoIdAEliminar = 0;
+    }
+    private void BuscarPedido()
+    {
+        if (string.IsNullOrWhiteSpace(BusquedaTexto))
+            return;
+
+        pedidos = pedidosBackup
+            .Where(p =>
+                (p.NombreCliente?.Contains(BusquedaTexto, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                p.Estado.ToString().Equals(BusquedaTexto, StringComparison.OrdinalIgnoreCase)
+
+                
+            )
+            .ToList();
+    }
+
+    private void MostrarTodos()
+    {
+        pedidos = pedidosBackup;
+        BusquedaTexto = "";
+    }
+    
+    void IrAVerDetalle(int idPedido)
+    {
+        NavManager.NavigateTo($"/pedido/detalle/{idPedido}");
+    }
+}

@@ -1,0 +1,221 @@
+﻿@page "/pedido/detalle/{IdPedido:int}"
+@using Practica.Blazor.Services
+@inject IPedidoService PedidoService
+@inject NavigationManager NavManager
+@using Practica.Blazor.Services.PedidoService
+@using Practica.Blazor.ViewModels.PedidoViewModels
+@using PracticaReglasDeNegocio.DTOs.PedidoDTOs
+
+<div class="container mt-4">
+    <!-- Botón de cerrar -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Detalle Pedido </h1>
+        <button class="btn btn-close-custom" @onclick="VolverALista" title="Volver a lista de pedidos">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+
+    @if (errorMessage != null)
+    {
+        <div class="alert alert-danger">
+            <strong>Error:</strong> @errorMessage
+        </div>
+    }
+    else if (isLoading)
+    {
+        <div class="text-center">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Cargando...</span>
+            </div>
+            <p class="mt-2">Cargando detalle del pedido...</p>
+        </div>
+    }
+    else if (detallePedido == null)
+    {
+        <div class="alert alert-warning">
+            No se encontró el pedido solicitado.
+        </div>
+    }
+    else
+    {
+        <!-- Información del Cliente y Pedido -->
+        <div class="card mb-3">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-person-circle me-2"></i>Información del Cliente</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Cliente:</strong> @detallePedido.NombreCliente</p>
+                        <p><strong>Teléfono:</strong> @detallePedido.Telefono</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Dirección:</strong> @detallePedido.Direccion</p>
+                        <p><strong>Fecha del Pedido:</strong> @detallePedido.FechaPedido.ToString("dd/MM/yyyy")</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        
+
+        <!-- Detalle de Productos -->
+        <div class="card mb-3">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-cart-check me-2"></i>Productos del Pedido</h5>
+            </div>
+            <div class="card-body">
+                @if (detallesAgrupados == null || detallesAgrupados.Count == 0)
+                {
+                    <p class="text-muted">No hay productos en este pedido.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Producto</th>
+                                    <th>Cantidad</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var detalle in detallesAgrupados)
+                                {
+                                    <tr>
+                                        <td>@detalle.Tipo</td>
+                                        <td>
+                                            <span class="badge bg-info">@detalle.Cantidad</span>
+                                        </td>
+                                        <td>
+                                            <span style="cursor:pointer;" @onclick="AbrirModalEstado">
+                                                @detallePedido.Estado
+                                                <i class="bi bi-caret-down-fill"></i>
+                                            </span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                   
+                }
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Modal para cambiar estado -->
+@if (mostrarModalEstado)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Cambiar Estado</h5>
+                    <button type="button" class="btn-close" @onclick="CerrarModalEstado"></button>
+                </div>
+                <div class="modal-body">
+                    <select class="form-select" @bind="estadoSeleccionado">
+                        @foreach (var estado in Enum.GetValues<EstadoPedido>()
+                                            .Where(e => EsCambioPermitido(detallePedido.Estado, e)))
+                        {
+                            <option value="@estado">@estado.ToString()</option>
+                        }
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" @onclick="CerrarModalEstado">Cancelar</button>
+                    <button class="btn btn-primary" @onclick="GuardarEstado">Guardar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public int IdPedido { get; set; }
+
+    private DetallePedidoViewModel? detallePedido;
+    private List<DetalleProductoViewModel> detallesAgrupados = new();
+    private bool isLoading = true;
+    private string? errorMessage;
+
+    // Modal
+    private bool mostrarModalEstado = false;
+    private Practica.Entidades.Enums.EstadoPedido estadoSeleccionado;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            detallePedido = await PedidoService.ObtenerDetalleCompletoAsync(IdPedido);
+
+            if (detallePedido != null && detallePedido.Detalles != null)
+            {
+                detallesAgrupados = detallePedido.Detalles
+                    .GroupBy(d => d.IdProducto)
+                    .Select(g => new DetalleProductoViewModel
+                    {
+                        IdProducto = g.Key,
+                        Tipo = g.First().Tipo,
+                        Cantidad = g.Sum(x => x.Cantidad)
+                    }).ToList();
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void VolverALista()
+    {
+        NavManager.NavigateTo("/pedido");
+    }
+
+    private void AbrirModalEstado()
+    {
+        estadoSeleccionado = detallePedido.Estado;
+        mostrarModalEstado = true;
+    }
+
+    private void CerrarModalEstado()
+    {
+        mostrarModalEstado = false;
+    }
+    private bool EsCambioPermitido(EstadoPedido actual, EstadoPedido nuevo)
+    {
+        if (actual == EstadoPedido.Entregado && // No permite volver de Entregado a Pendiente
+            nuevo == EstadoPedido.Pendiente)
+            return false;
+
+        // Se permiten todos los demás cambios
+        return true;
+    }
+    private async Task GuardarEstado()
+    {
+        try
+        {
+            var solicitud = new ActualizarPedidoSolicitud(
+                detallePedido.IdPedido,
+                estadoSeleccionado
+            );
+
+            await PedidoService.ActualizarAsync(detallePedido.IdPedido, solicitud);
+            detallePedido.Estado = estadoSeleccionado;
+            mostrarModalEstado = false;
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+}

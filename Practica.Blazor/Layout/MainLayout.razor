@@ -1,0 +1,17 @@
+﻿@inherits LayoutComponentBase
+<div class="page">
+    <div class="sidebar">
+        <NavMenu />
+    </div>
+
+    <main class="main-content">
+        <div class="top-row px-4">
+            @* <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a> *@
+        </div>
+
+        <article class="content">
+            @Body @*PUNTO DE INYECCIÓN --> Acá se va a renderizar la página *@
+        </article>
+    </main>
+</div>
+@* main layout  *@
